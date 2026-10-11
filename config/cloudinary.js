@@ -16,12 +16,18 @@ cloudinary.config({
 export const uploadImageToPermanentStorage = async (localFilePath) => {
   const isCloudinaryConfigured =
     process.env.CLOUDINARY_CLOUD_NAME &&
+    process.env.CLOUDINARY_CLOUD_NAME.trim() !== '' &&
+    process.env.CLOUDINARY_CLOUD_NAME !== 'your_cloudinary_cloud_name' &&
     process.env.CLOUDINARY_API_KEY &&
-    process.env.CLOUDINARY_API_SECRET;
+    process.env.CLOUDINARY_API_KEY.trim() !== '' &&
+    process.env.CLOUDINARY_API_KEY !== 'your_cloudinary_api_key' &&
+    process.env.CLOUDINARY_API_SECRET &&
+    process.env.CLOUDINARY_API_SECRET.trim() !== '' &&
+    process.env.CLOUDINARY_API_SECRET !== 'your_cloudinary_api_secret';
 
   if (!isCloudinaryConfigured) {
     console.warn(
-      'Cloudinary API keys are not fully configured in backend/.env. Falling back to permanent local disk storage.'
+      'Cloudinary API keys are not configured or using placeholders in backend/.env. Falling back to permanent local disk storage.'
     );
     // Return the relative route to be stored in DB and served by express.static
     return localFilePath ? `/uploads/${localFilePath.split(/[\\/]/).pop()}` : '';

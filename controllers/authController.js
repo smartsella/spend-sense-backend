@@ -27,7 +27,10 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ message: 'Passwords do not match' });
     }
 
-    const userExists = await User.findOne({ email });
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanFullName = fullName.trim();
+
+    const userExists = await User.findOne({ email: cleanEmail });
     if (userExists) {
       return res.status(400).json({ message: 'User already exists with this email' });
     }
@@ -42,8 +45,8 @@ export const registerUser = async (req, res) => {
     }
 
     const user = await User.create({
-      fullName,
-      email,
+      fullName: cleanFullName,
+      email: cleanEmail,
       password: hashedPassword,
       profileImage,
       themePreference: 'dark',
@@ -71,7 +74,7 @@ export const registerUser = async (req, res) => {
       res.status(400).json({ message: 'Invalid user data' });
     }
   } catch (error) {
-    console.error(error);
+    console.error('Register error:', error);
     res.status(500).json({ message: error.message || 'Server error' });
   }
 };
@@ -87,7 +90,8 @@ export const loginUser = async (req, res) => {
       return res.status(400).json({ message: 'Please provide email and password' });
     }
 
-    const user = await User.findOne({ email });
+    const cleanEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: cleanEmail });
 
     if (user && (await bcrypt.compare(password, user.password))) {
       res.json({
@@ -111,7 +115,7 @@ export const loginUser = async (req, res) => {
       res.status(401).json({ message: 'Invalid email or password' });
     }
   } catch (error) {
-    console.error(error);
+    console.error('Login error:', error);
     res.status(500).json({ message: error.message || 'Server error' });
   }
 };

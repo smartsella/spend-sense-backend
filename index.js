@@ -45,7 +45,10 @@ app.get('/', (req, res) => {
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  if (err.name === 'MulterError' || (err.message && err.message.includes('images'))) {
+    statusCode = 400;
+  }
   console.error('Error:', err.message);
   res.status(statusCode).json({
     message: err.message,
